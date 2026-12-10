@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block body %}<div class="auth">
+<div class="hero"><h1>Care that fits your schedule.</h1><p>Create a patient account to book appointments with our doctors and follow their status in one place.</p>
+<ul><li>✔ Free to join</li><li>✔ Choose your doctor and time</li><li>✔ Cancel any time before the visit</li></ul></div>
+<div class="form"><h2>Create your account</h2><p class="mu">It takes less than a minute.</p>
+<form method="post"><label class="f">Full name</label><input name="name" required autofocus>
+<label class="f">Email</label><input name="email" type="email" required>
+<label class="f">Password</label><input name="password" type="password" minlength="6" placeholder="At least 6 characters" required>
+<button class="btn full">Create account</button></form>
+<p class="mu">Already registered? <a href="{{ url_for('login') }}">Log in</a></p></div></div>{% endblock %}

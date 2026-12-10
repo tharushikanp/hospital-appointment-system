@@ -1,0 +1,42 @@
+{% extends "base.html" %}{% block title %}Book appointment | CarePoint{% endblock %}
+{% block body %}
+<section class="page-heading"><div><div class="eyebrow">PATIENT SERVICES</div><h1>Book an appointment</h1><p>Choose your doctor and a convenient time for your visit.</p></div><a class="btn secondary" href="{{ url_for('dashboard') }}">← Back to dashboard</a></section>
+<section class="card" style="max-width:760px">
+  <div class="card-head"><div><h2>Appointment details</h2><p class="card-subtitle">Fields marked below are required to request your visit.</p></div><span class="stat-icon">🩺</span></div>
+  <form method="post" id="booking-form">
+    <label for="doctor">Choose a doctor</label><select name="doctor" id="doctor" required><option value="">Select a doctor</option>
+    {% for d in doctors %}<option value="{{ d.id }}">{{ d.name }} · {{ d.specialty }} · Rs. {{ '%.2f'|format(d.fee) }}</option>{% endfor %}</select>
+    <div class="form-grid"><div><label for="date">Preferred date</label><input type="date" name="date" id="date" min="{{ today }}" required></div>
+    <div><label for="time">Available time slot</label><select name="time" id="time" required disabled><option value="">Select doctor and date first</option></select></div></div>
+    <label for="reason">Reason for visit</label><textarea name="reason" id="reason" placeholder="Briefly describe the reason for your appointment..."></textarea>
+    <div class="form-actions"><button type="submit">Request appointment →</button><span class="muted">Your request will be marked as Pending.</span></div>
+  </form>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+(() => {
+  const doctor = document.getElementById('doctor');
+  const date = document.getElementById('date');
+  const time = document.getElementById('time');
+  async function loadSlots() {
+    time.disabled = true;
+    if (!doctor.value || !date.value) { time.innerHTML = '<option value="">Select doctor and date first</option>'; return; }
+    time.innerHTML = '<option value="">Checking availability…</option>';
+    try {
+      const response = await fetch(`/slots?doctor=${encodeURIComponent(doctor.value)}&date=${encodeURIComponent(date.value)}`);
+      if (!response.ok) throw new Error('Could not load slots');
+      const slots = await response.json();
+      time.innerHTML = slots.length
+        ? '<option value="">Choose a time</option>' + slots.map(slot => `<option value="${slot}">${slot}</option>`).join('')
+        : '<option value="">No available slots for this date</option>';
+      time.disabled = !slots.length;
+    } catch (error) {
+      time.innerHTML = '<option value="">Unable to load slots. Try again.</option>';
+    }
+  }
+  doctor.addEventListener('change', loadSlots);
+  date.addEventListener('change', loadSlots);
+})();
+</script>
+{% endblock %}

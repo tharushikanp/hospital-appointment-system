@@ -1,0 +1,27 @@
+{% extends "base.html" %}{% block body %}
+{% set cnt = namespace(p=0,c=0,d=0) %}{% for a in rows %}{% if a.status=='Pending' %}{% set cnt.p=cnt.p+1 %}{% elif a.status=='Confirmed' %}{% set cnt.c=cnt.c+1 %}{% elif a.status=='Completed' %}{% set cnt.d=cnt.d+1 %}{% endif %}{% endfor %}
+<h1>Hello, {{ session.name.split()[0] }}</h1>
+<p class="mu">{% if session.role=='patient' %}Here are your appointments.{% elif session.role=='doctor' %}Here is your schedule.{% else %}Overview of every appointment.{% endif %}
+{% if session.role=='patient' %}<a class="btn sm" style="margin-left:8px" href="{{ url_for('book') }}">Book a visit</a>{% endif %}</p>
+<div class="stats"><div class="stat"><b>{{ rows|length }}</b>Total</div><div class="stat"><b>{{ cnt.p }}</b>Waiting for confirmation</div>
+<div class="stat"><b>{{ cnt.c }}</b>Confirmed</div><div class="stat"><b>{{ cnt.d }}</b>Completed</div></div>
+<div class="card"><h2>Appointments</h2>
+<div class="tabs">{% for t in ['All','Pending','Confirmed','Completed','Cancelled'] %}<button type="button" class="tab {{ 'on' if t=='All' }}" data-f="{{ t }}">{{ t }}</button>{% endfor %}</div>
+{% if not rows %}<div class="empty">No appointments yet.{% if session.role=='patient' %} <a href="{{ url_for('book') }}">Book your first visit</a>.{% endif %}</div>{% endif %}
+{% for a in rows %}<div class="appt" data-s="{{ a.status }}">
+<div class="when"><b>{{ a.time }}</b><small>{{ a.date }}</small></div>
+<div><b>{% if session.role=='patient' %}{{ a.doctor_name }}{% else %}{{ a.patient_name }}{% endif %}</b>
+<span class="badge b-{{ a.status }}">{{ a.status }}</span><br>
+<span class="mu">{% if session.role!='doctor' %}{{ a.specialty }}{% endif %}{% if session.role=='admin' %} · Patient: {{ a.patient_name }} · {{ a.doctor_name }}{% endif %}{% if a.reason %}<br>Reason: {{ a.reason }}{% endif %}</span></div>
+<div class="acts">{% if a.status in ('Pending','Confirmed') %}
+{% if session.role!='patient' and a.status=='Pending' %}<form class="inline" method="post" action="{{ url_for('status',aid=a.id,new='Confirmed') }}"><button class="btn sm">Confirm</button></form>{% endif %}
+{% if session.role!='patient' and a.status=='Confirmed' %}<form class="inline" method="post" action="{{ url_for('status',aid=a.id,new='Completed') }}"><button class="btn sm">Mark completed</button></form>{% endif %}
+<form class="inline" method="post" action="{{ url_for('status',aid=a.id,new='Cancelled') }}" onsubmit="return confirm('Cancel this appointment?')"><button class="btn sm danger">Cancel</button></form>{% endif %}</div></div>{% endfor %}</div>
+{% if session.role=='admin' %}<div class="cols"><div class="card"><h2>Doctors</h2><div class="docs">
+{% for d in doctors %}<div class="doc"><span class="av">{{ d.name[0] }}</span><div><b>{{ d.name }}</b><br><span class="mu">{{ d.specialty }} · Rs. {{ d.fee }}</span></div></div>{% endfor %}</div></div>
+<div class="card"><h2>Add a doctor</h2><form method="post" action="{{ url_for('add_doctor') }}">
+<input name="name" placeholder="Full name" required><input name="email" type="email" placeholder="Email" required style="margin-top:8px">
+<input name="password" placeholder="Temporary password" required style="margin-top:8px"><input name="specialty" placeholder="Specialty" required style="margin-top:8px">
+<input name="fee" type="number" placeholder="Consultation fee (Rs.)" style="margin-top:8px"><button class="btn full">Add doctor</button></form></div></div>{% endif %}
+<script>document.querySelectorAll('.tab').forEach(function(b){b.onclick=function(){document.querySelectorAll('.tab').forEach(function(x){x.classList.toggle('on',x===b)});
+document.querySelectorAll('.appt').forEach(function(r){r.style.display=(b.dataset.f==='All'||r.dataset.s===b.dataset.f)?'':'none'})}});</script>{% endblock %}

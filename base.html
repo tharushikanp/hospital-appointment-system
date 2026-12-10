@@ -1,0 +1,71 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CareSlot | Hospital Appointments</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet">
+<script>try{var t=localStorage.getItem('theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');document.documentElement.dataset.theme=t}catch(e){}</script>
+<style>
+:root{--bg:#eef4f1;--sf:#fff;--sf2:#f6faf8;--fg:#10302f;--mu:#5f7775;--bd:#d8e5e0;--pri:#0f766e;--pri-d:#0a5a54;--on:#fff;--sh:0 1px 2px rgba(16,48,47,.06),0 8px 24px rgba(16,48,47,.07);
+--pend:#b45309;--pend-b:#fef3c7;--conf:#0369a1;--conf-b:#e0f2fe;--done:#15803d;--done-b:#dcfce7;--canc:#b91c1c;--canc-b:#fee2e2}
+[data-theme=dark]{--bg:#0b1716;--sf:#122625;--sf2:#16302e;--fg:#e4f1ee;--mu:#93b0ac;--bd:#25423f;--pri:#2dd4bf;--pri-d:#5eead4;--on:#06201e;--sh:0 8px 24px rgba(0,0,0,.35);
+--pend:#fcd34d;--pend-b:#3b2f0b;--conf:#7dd3fc;--conf-b:#0c2d44;--done:#86efac;--done-b:#0f3320;--canc:#fca5a5;--canc-b:#451a1a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 'DM Sans',system-ui,sans-serif}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;line-height:1.15;margin:0 0 .4em}h1{font-size:2rem}h2{font-size:1.3rem}
+a{color:var(--pri)}.mu{color:var(--mu)}.wrap{max-width:1080px;margin:0 auto;padding:24px 18px 48px}
+nav{position:sticky;top:0;z-index:5;background:var(--sf);border-bottom:1px solid var(--bd)}
+nav .in{max-width:1080px;margin:0 auto;padding:10px 18px;display:flex;align-items:center;gap:14px}
+.brand{display:flex;align-items:center;gap:10px;font:700 1.25rem Fraunces,serif;color:var(--fg);text-decoration:none;margin-right:auto}
+.logo{width:34px;height:34px;border-radius:10px;background:var(--pri);display:grid;place-items:center}
+.logo svg{width:20px;height:20px;fill:var(--on)}
+.nl{color:var(--fg);text-decoration:none;font-weight:500;padding:6px 10px;border-radius:8px}.nl:hover{background:var(--sf2)}
+.chip{display:flex;align-items:center;gap:8px;padding:4px 12px 4px 4px;border:1px solid var(--bd);border-radius:99px;font-size:.9rem}
+.av{width:30px;height:30px;border-radius:50%;background:var(--pri);color:var(--on);display:grid;place-items:center;font-weight:700}
+.ic{border:1px solid var(--bd);background:var(--sf);color:var(--fg);border-radius:10px;width:38px;height:38px;cursor:pointer;font-size:1rem;padding:0}
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:16px;padding:22px;box-shadow:var(--sh);margin-bottom:20px}
+label.f{display:block;font-weight:500;margin:12px 0 4px;font-size:.92rem}
+input,select,textarea{width:100%;padding:11px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--sf2);color:var(--fg);font:inherit}
+input:focus,select:focus,textarea:focus,button:focus-visible,.pick input:focus-visible+span{outline:3px solid color-mix(in srgb,var(--pri) 45%,transparent);outline-offset:1px}
+.btn{display:inline-block;background:var(--pri);color:var(--on);border:0;border-radius:10px;padding:10px 18px;font:700 .95rem 'DM Sans',sans-serif;cursor:pointer;text-decoration:none;width:auto}
+.btn:hover{background:var(--pri-d)}.btn.full{width:100%;margin-top:16px;padding:12px}
+.btn.sm{padding:6px 12px;font-size:.85rem}.btn.ghost{background:transparent;color:var(--fg);border:1px solid var(--bd)}.btn.ghost:hover{background:var(--sf2)}
+.btn.danger{background:transparent;color:var(--canc);border:1px solid var(--canc)}
+.toasts{position:fixed;right:16px;top:70px;z-index:9;display:grid;gap:8px;max-width:340px}
+.toast{background:var(--sf);border:1px solid var(--bd);border-left:5px solid var(--pri);padding:10px 14px;border-radius:10px;box-shadow:var(--sh)}
+.toast.error{border-left-color:var(--canc)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin:18px 0}
+.stat{background:var(--sf);border:1px solid var(--bd);border-radius:14px;padding:14px 16px}.stat b{display:block;font:700 2rem Fraunces,serif}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}.tab{border:1px solid var(--bd);background:transparent;color:var(--fg);border-radius:99px;padding:6px 14px;cursor:pointer;font:inherit;font-size:.9rem;width:auto}
+.tab.on{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.appt{display:grid;grid-template-columns:92px 1fr auto;gap:16px;align-items:center;padding:14px 0;border-top:1px solid var(--bd)}
+.when{text-align:center;background:var(--sf2);border-radius:12px;padding:8px 4px}.when b{display:block;font:700 1.25rem Fraunces,serif}.when small{color:var(--mu)}
+.badge{display:inline-block;padding:2px 10px;border-radius:99px;font-size:.8rem;font-weight:700}
+.b-Pending{background:var(--pend-b);color:var(--pend)}.b-Confirmed{background:var(--conf-b);color:var(--conf)}
+.b-Completed{background:var(--done-b);color:var(--done)}.b-Cancelled{background:var(--canc-b);color:var(--canc)}
+form.inline{display:inline}.acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.empty{text-align:center;padding:30px 10px;color:var(--mu)}
+.docs{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.doc{display:flex;gap:12px;align-items:center;padding:12px;border:1px solid var(--bd);border-radius:12px;background:var(--sf2)}
+.pick input{position:absolute;opacity:0}.pick{position:relative;display:block;cursor:pointer}
+.pick>span{display:flex;gap:12px;align-items:center;padding:12px;border:2px solid var(--bd);border-radius:12px;background:var(--sf2)}
+.pick input:checked+span{border-color:var(--pri);background:color-mix(in srgb,var(--pri) 10%,var(--sf))}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:8px}
+.slots .pick>span{justify-content:center;padding:9px 4px;font-weight:700;border-width:1.5px}
+.cols{display:grid;grid-template-columns:1.6fr 1fr;gap:20px;align-items:start}
+.auth{display:grid;grid-template-columns:1.1fr 1fr;border-radius:20px;overflow:hidden;box-shadow:var(--sh);border:1px solid var(--bd);background:var(--sf);margin-top:20px}
+.hero{background:linear-gradient(160deg,#0f766e,#134e4a);color:#fff;padding:40px 34px;display:flex;flex-direction:column;justify-content:center}
+.hero h1{font-size:2.3rem}.hero p{color:#cdeae5}.hero li{margin:8px 0;list-style:none}.hero ul{padding:0}
+.auth .form{padding:40px 34px}
+@media(max-width:760px){.auth,.cols{grid-template-columns:1fr}.hero{display:none}.appt{grid-template-columns:72px 1fr}.acts{grid-column:1/-1;justify-content:flex-start}.chip span.n{display:none}}
+@media(prefers-reduced-motion:no-preference){.toast{animation:in .25s ease-out}@keyframes in{from{transform:translateX(20px);opacity:0}}}
+</style></head><body>
+<nav><div class="in"><a class="brand" href="/"><span class="logo"><svg viewBox="0 0 24 24"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/></svg></span>CareSlot</a>
+{% if session.uid %}<a class="nl" href="{{ url_for('dashboard') }}">Dashboard</a>
+{% if session.role=='patient' %}<a class="nl" href="{{ url_for('book') }}">Book visit</a>{% endif %}
+<span class="chip"><span class="av">{{ session.name[0] }}</span><span class="n">{{ session.name }} <small class="mu">({{ session.role }})</small></span></span>
+<a class="nl" href="{{ url_for('logout') }}">Log out</a>{% endif %}
+<button class="ic" id="th" aria-label="Toggle dark mode" type="button">◐</button></div></nav>
+<div class="toasts">{% for c,m in get_flashed_messages(with_categories=true) %}<div class="toast {{ c }}">{{ m }}</div>{% endfor %}</div>
+<main class="wrap">{% block body %}{% endblock %}</main>
+<script>
+document.getElementById('th').onclick=function(){var d=document.documentElement,n=d.dataset.theme==='dark'?'light':'dark';d.dataset.theme=n;try{localStorage.setItem('theme',n)}catch(e){}};
+setTimeout(function(){document.querySelectorAll('.toast').forEach(function(t){t.remove()})},5000);
+</script></body></html>

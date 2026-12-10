@@ -1,0 +1,47 @@
+{% extends "base.html" %}{% block title %}Dashboard | CarePoint{% endblock %}
+{% block body %}
+<section class="page-heading">
+  <div><div class="eyebrow">{{ session.role }} workspace</div><h1>Hello, {{ session.name.split(' ')[0] }} 👋</h1><p>Here’s an overview of your hospital appointments and activity.</p></div>
+  {% if session.role=='patient' %}<a class="btn" href="{{ url_for('book') }}">＋ Book an appointment</a>{% endif %}
+</section>
+<div class="stats-grid">
+  <div class="stat-card"><div class="stat-icon">▣</div><div><div class="stat-label">Total appointments</div><div class="stat-value">{{ rows|length }}</div></div></div>
+  <div class="stat-card"><div class="stat-icon green">✓</div><div><div class="stat-label">Confirmed</div><div class="stat-value">{{ rows|selectattr('status','equalto','Confirmed')|list|length }}</div></div></div>
+  <div class="stat-card"><div class="stat-icon orange">◷</div><div><div class="stat-label">Awaiting confirmation</div><div class="stat-value">{{ rows|selectattr('status','equalto','Pending')|list|length }}</div></div></div>
+</div>
+<section class="card">
+  <div class="card-head"><div><h2>Appointment schedule</h2><p class="card-subtitle">View and manage appointment requests.</p></div><span class="muted">{{ rows|length }} record(s)</span></div>
+  {% if not rows %}
+    <div class="empty-state"><div class="empty-icon">🗓️</div><strong>No appointments yet</strong><span>Your appointment activity will appear here.</span>{% if session.role=='patient' %}<p><a class="btn" style="margin-top:14px" href="{{ url_for('book') }}">Book your first appointment</a></p>{% endif %}</div>
+  {% else %}
+  <div class="table-wrap"><table><thead><tr>
+    <th>Date & time</th>{% if session.role!='patient' %}<th>Patient</th>{% endif %}{% if session.role!='doctor' %}<th>Doctor</th>{% endif %}<th>Status</th><th>Actions</th>
+  </tr></thead><tbody>
+  {% for a in rows %}<tr>
+    <td><span class="person">{{ a.date }}</span><div class="muted">{{ a.time }}</div></td>
+    {% if session.role!='patient' %}<td><span class="person">{{ a.patient_name }}</span></td>{% endif %}
+    {% if session.role!='doctor' %}<td><span class="person">{{ a.doctor_name }}</span><div class="muted">{{ a.specialty }}</div></td>{% endif %}
+    <td><span class="status {{ a.status|lower }}">{{ a.status }}</span></td>
+    <td><div class="actions">
+      {% if a.status in ('Pending','Confirmed') %}
+        {% if session.role!='patient' and a.status=='Pending' %}<form class="inline" method="post" action="{{ url_for('status',aid=a.id,new='Confirmed') }}"><button class="small">Confirm</button></form>{% endif %}
+        {% if session.role!='patient' and a.status=='Confirmed' %}<form class="inline" method="post" action="{{ url_for('status',aid=a.id,new='Completed') }}"><button class="small">Complete</button></form>{% endif %}
+        <form class="inline" data-confirm="Cancel this appointment?" method="post" action="{{ url_for('status',aid=a.id,new='Cancelled') }}"><button class="small danger">Cancel</button></form>
+      {% else %}<span class="muted">No actions</span>{% endif %}
+    </div></td>
+  </tr>{% endfor %}</tbody></table></div>{% endif %}
+</section>
+{% if session.role=='admin' %}
+<section class="card">
+  <div class="card-head"><div><h2>Medical team</h2><p class="card-subtitle">Doctors registered in the system.</p></div><span class="muted">{{ doctors|length }} doctor(s)</span></div>
+  <div class="table-wrap"><table><thead><tr><th>Doctor</th><th>Specialty</th><th>Email</th></tr></thead><tbody>
+  {% for d in doctors %}<tr><td class="person">{{ d.name }}</td><td>{{ d.specialty }}</td><td>{{ d.email }}</td></tr>{% endfor %}
+  </tbody></table></div>
+  <h3>Add a doctor</h3><form method="post" action="{{ url_for('add_doctor') }}">
+    <div class="form-grid"><div><label>Full name</label><input name="name" placeholder="Doctor name" required></div><div><label>Email address</label><input name="email" type="email" placeholder="doctor@hospital.com" required></div>
+    <div><label>Temporary password</label><input name="password" type="password" placeholder="Temporary password" required></div><div><label>Specialty</label><input name="specialty" placeholder="e.g. Cardiology" required></div>
+    <div><label>Consultation fee (Rs.)</label><input name="fee" type="number" min="0" step="0.01" placeholder="0.00"></div></div><button type="submit">＋ Add doctor</button>
+  </form>
+</section>
+{% endif %}
+{% endblock %}

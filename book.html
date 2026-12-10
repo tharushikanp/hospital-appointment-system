@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% block body %}
+<h1>Book a visit</h1><p class="mu">Choose a doctor, a date, then a free time.</p>
+<form method="post" class="cols"><div class="card">
+<h2>1. Doctor</h2><div class="docs">{% for d in doctors %}<label class="pick"><input type="radio" name="doctor" value="{{ d.id }}" data-n="{{ d.name }}" required>
+<span><span class="av">{{ d.name[0] }}</span><span><b>{{ d.name }}</b><br><small class="mu">{{ d.specialty }} · Rs. {{ d.fee }}</small></span></span></label>{% endfor %}</div>
+<h2 style="margin-top:22px">2. Date</h2><input type="date" name="date" id="date" min="{{ today }}" required>
+<h2 style="margin-top:22px">3. Time</h2><div class="slots" id="slots"><span class="mu">Pick a doctor and date to see free times.</span></div>
+<h2 style="margin-top:22px">Reason for visit</h2><textarea name="reason" rows="3" placeholder="Briefly describe your symptoms or purpose"></textarea></div>
+<div class="card" style="position:sticky;top:80px"><h2>Your appointment</h2>
+<p><span class="mu">Doctor</span><br><b id="sd">Not selected</b></p><p><span class="mu">Date</span><br><b id="sdt">Not selected</b></p><p><span class="mu">Time</span><br><b id="st">Not selected</b></p>
+<button class="btn full">Request appointment</button><p class="mu" style="font-size:.85rem">The doctor will confirm your request.</p></div></form>
+<script>
+var dt=document.getElementById('date'),sl=document.getElementById('slots');
+function doc(){return document.querySelector('input[name=doctor]:checked')}
+function sum(){var d=doc(),t=document.querySelector('input[name=time]:checked');
+document.getElementById('sd').textContent=d?d.dataset.n:'Not selected';document.getElementById('sdt').textContent=dt.value||'Not selected';document.getElementById('st').textContent=t?t.value:'Not selected'}
+async function load(){sum();var d=doc();if(!d||!dt.value)return;
+var s=await (await fetch('/slots?doctor='+d.value+'&date='+dt.value)).json();
+sl.innerHTML=s.length?s.map(function(x){return '<label class="pick"><input type="radio" name="time" value="'+x+'" required><span>'+x+'</span></label>'}).join(''):'<span class="mu">No free times on this date. Try another day.</span>';sum()}
+document.querySelectorAll('input[name=doctor]').forEach(function(r){r.onchange=load});dt.onchange=load;sl.onchange=sum;
+</script>{% endblock %}
